@@ -1,21 +1,47 @@
 ﻿#include <iostream>
-#include <ctime>
+#include <string>
 #include <cstdlib>
+#include <ctime>
 using namespace std;
 
-enum enPLayerChoice
+enum enPlayerChoice
 {
     Rock = 1,
     Paper = 2,
     Scissors = 3,
+};
+
+enum enWiner {
     Player1 = 4,
     Computer = 5,
     Draw = 6
 };
 
-int readNumberBetwenFromToTo(string Message, int From, int To) {
+struct strRoundInfo
+{
+    short player1choice = 0;
+    short computerChoice = 0;
+    short roundWinner = 0;
+};
 
-    int Number = 0;
+struct strGameCount
+{
+    short GameRounds = 0;
+    short Player1WonCount = 0;
+    short ComputerWonCount = 0;
+    short DrawCount = 0;
+};
+
+short randomNumberFromTo(short From, short To) {
+
+    short RandomNum = rand() % (To - From + 1) + From;
+
+    return RandomNum;
+}
+
+short readNumberBetwenFromToTo(string Message, int From, int To) {
+
+    short Number = 0;
 
     do {
         cout << Message << endl;
@@ -25,40 +51,33 @@ int readNumberBetwenFromToTo(string Message, int From, int To) {
     return Number;
 }
 
-int randomNumberFromTo(int From, int To) {
-
-    int RandomNum = rand() % (To - From + 1) + From;
-
-    return RandomNum;
-}
-
-enPLayerChoice rockPaperScissorsWinner(int ComputerChoice, int HumanChoice) {
+enWiner GameRules(short ComputerChoice, short HumanChoice) {
 
     if (ComputerChoice == HumanChoice)
-        return enPLayerChoice::Draw;
+        return enWiner::Draw;
 
-    else if (ComputerChoice == enPLayerChoice::Paper && HumanChoice == enPLayerChoice::Scissors ||
-             ComputerChoice == enPLayerChoice::Scissors && HumanChoice == enPLayerChoice::Rock ||
-             ComputerChoice == enPLayerChoice::Rock && HumanChoice == enPLayerChoice::Paper)
-            return enPLayerChoice::Player1;
+    else if (ComputerChoice == enPlayerChoice::Rock && HumanChoice == enPlayerChoice::Paper ||
+             ComputerChoice == enPlayerChoice::Scissors && HumanChoice == enPlayerChoice::Rock ||
+             ComputerChoice == enPlayerChoice::Paper && HumanChoice == enPlayerChoice::Scissors)
+            return enWiner::Player1;
     else
-        return enPLayerChoice::Computer;
+        return enWiner::Computer;
 } 
 
-string enChoice(int enNumber) {
+string getChoiceName(short enNumber) {
 
     switch (enNumber) {
 
-    case enPLayerChoice::Rock:
+    case enPlayerChoice::Rock:
         return "Rock";
-    case enPLayerChoice::Paper:
+    case enPlayerChoice::Paper:
         return "Paper";
-    case enPLayerChoice::Scissors:
+    case enPlayerChoice::Scissors:
         return "Scissors";
-    case enPLayerChoice::Player1:
+    case enWiner::Player1:
         system("color 2F");
         return "Player Won";
-    case enPLayerChoice::Computer:
+    case enWiner::Computer:
         cout << "\a";
         system("color 47");
         return "Computer Won";
@@ -69,46 +88,46 @@ string enChoice(int enNumber) {
     }
 }
 
-void RoundCountWinner(int Winner, int& Player1WonCount, int& ComputerWonCount, int& DrawCount) {
+void RoundCountWinner(short RoundWinner, strGameCount &GameOverCount) {
 
-    if (Winner == enPLayerChoice::Player1)
-        Player1WonCount++;
-    else if (Winner == enPLayerChoice::Computer)
-        ComputerWonCount++;
+    if (RoundWinner == enWiner::Player1)
+        GameOverCount.Player1WonCount++;
+    else if (RoundWinner == enWiner::Computer)
+        GameOverCount.ComputerWonCount++;
     else 
-        DrawCount++;
+        GameOverCount.DrawCount++;
 }
 
-void printAndReadRounds(int roundsCount, int& Player1WonCount, int& computerWonCount, int& drawCount){
+void printAndReadRounds(strGameCount &GameOverCount, strRoundInfo RoundCard){
     
-    int HumanChoice = 0;
-    int ComputerChoice = 0;
-    int Result = 0;
 
-    for (int i = 1;i <= roundsCount;i++) {
+
+    for (int i = 1;i <= GameOverCount.GameRounds;i++) {
 
         cout << endl << endl;
-        HumanChoice = readNumberBetwenFromToTo("Your choice: [1]:Rock, [2]:Paper, [3]:Scissors ? ", 1, 3);
+        RoundCard.player1choice = readNumberBetwenFromToTo("Your choice: [1]:Rock, [2]:Paper, [3]:Scissors ? ", 1, 3);
         cout << endl << endl;
         cout << "----------------------Round ["<< i <<"]--------------------" << endl << endl;
-        cout << "Player1  Choice:  " << enChoice(HumanChoice) << endl;
-        ComputerChoice = randomNumberFromTo(enPLayerChoice::Rock, enPLayerChoice::Scissors);
-        cout << "Computer Choice:  " << enChoice(ComputerChoice) << endl;
-        Result = rockPaperScissorsWinner(ComputerChoice, HumanChoice);
-        RoundCountWinner(Result, Player1WonCount, computerWonCount, drawCount);
-        cout << "Round Winner   :  " << enChoice(Result) << endl << endl;
+        cout << "Player1  Choice:  " << getChoiceName(RoundCard.player1choice) << endl;
+
+        RoundCard.computerChoice = randomNumberFromTo(enPlayerChoice::Rock, enPlayerChoice::Scissors);
+        cout << "Computer Choice:  " << getChoiceName(RoundCard.computerChoice) << endl;
+
+        RoundCard.roundWinner = GameRules(RoundCard.computerChoice, RoundCard.player1choice);
+        RoundCountWinner(RoundCard.roundWinner, GameOverCount);
+        cout << "Round Winner   :  " << getChoiceName(RoundCard.roundWinner) << endl << endl;
         cout << "---------------------------------------------------" << endl << endl;
     }
 }
 
-void PrintWinner(int playerWinCount, int computerWinCount) {
+void PrintWinner(strGameCount GameOverCard) {
 
-    if (playerWinCount > computerWinCount) {
+    if (GameOverCard.Player1WonCount > GameOverCard.ComputerWonCount) {
         cout << "\t\t\t\tFinal winner      : " << "PLayer 1 Won!" << endl;
         system("color 2F");
 
     }
-    else if (playerWinCount < computerWinCount) {
+    else if (GameOverCard.Player1WonCount < GameOverCard.ComputerWonCount) {
         cout << "\t\t\t\tFinal winner      : " << "Computer Won :(" << endl;
         system("color 47");
         cout << "\a";
@@ -120,39 +139,43 @@ void PrintWinner(int playerWinCount, int computerWinCount) {
     }
 }
 
-void GameOver(int RoundsCount, int PlayerWinCount, int ComputerWinCount, int DrawCount) {
+void GameOver(strGameCount GameOverCard) {
 
     cout << endl << endl;
     cout << "\t\t\t\t-----------------------------------------------------" << endl << endl;
     cout << "\t\t\t\t           +++  G a m e   O v e r  +++               " << endl << endl;
     cout << "\t\t\t\t-----------------------------------------------------" << endl << endl;
     cout << "\t\t\t\t-----------------[ Game Result ]---------------------" << endl << endl;
-    cout << "\t\t\t\tGame Rounds       : " << RoundsCount << endl;
-    cout << "\t\t\t\tPlayer1 won times : " << PlayerWinCount << endl;
-    cout << "\t\t\t\tComputer won times: " << ComputerWinCount << endl;
-    cout << "\t\t\t\tDraw times        : " << DrawCount << endl;
-    PrintWinner(PlayerWinCount, ComputerWinCount);
+    cout << "\t\t\t\tGame Rounds       : " << GameOverCard.GameRounds << endl;
+    cout << "\t\t\t\tPlayer1 won times : " << GameOverCard.Player1WonCount << endl;
+    cout << "\t\t\t\tComputer won times: " << GameOverCard.ComputerWonCount << endl;
+    cout << "\t\t\t\tDraw times        : " << GameOverCard.DrawCount << endl;
+    PrintWinner(GameOverCard);
     cout << "\t\t\t\t-----------------------------------------------------" << endl << endl;
 
 }
 
-
 void startGame() {
 
+    strGameCount GameOverCard;
+    strRoundInfo RoundCard;
     string Answer;
     do
     {
         system("cls");
         system("color 07");
-        int computerWonCount = 0, Player1WonCount = 0, drawCount = 0;
-        int roundsCount = readNumberBetwenFromToTo("How Many Rounds 1 to 10 ?", 1, 10);
-        printAndReadRounds(roundsCount, Player1WonCount, computerWonCount, drawCount);
-        GameOver(roundsCount, Player1WonCount, computerWonCount, drawCount);
+        GameOverCard.ComputerWonCount = 0, GameOverCard.Player1WonCount = 0, GameOverCard.DrawCount = 0;
+        GameOverCard.GameRounds = readNumberBetwenFromToTo("How Many Rounds 1 to 10 ?", 1, 10);
+        printAndReadRounds(GameOverCard, RoundCard);
+        GameOver(GameOverCard);
 
         do
         {
-            cout << "\t\t\t\tDo you want to play again? Y/N?" << endl << endl << endl << endl;
+            cout << "\t\t\t\tDo you want to play again? Y/N?" << endl;
+            cout << "\t\t\t\t";
             cin >> Answer;
+            cout << endl << endl << endl;
+
         } while (Answer != "y" && Answer != "Y" && Answer != "n" && Answer != "N");
 
         if (Answer == "N" || Answer == "n")
