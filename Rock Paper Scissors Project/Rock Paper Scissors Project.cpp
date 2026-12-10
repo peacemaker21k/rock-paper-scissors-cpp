@@ -11,7 +11,7 @@ enum enPlayerChoice
     Scissors = 3,
 };
 
-enum enWiner {
+enum enWinner {
     Player1 = 4,
     Computer = 5,
     Draw = 6
@@ -19,9 +19,9 @@ enum enWiner {
 
 struct strRoundInfo
 {
-    short player1choice = 0;
-    short computerChoice = 0;
-    short roundWinner = 0;
+    short Player1choice = 0;
+    short ComputerChoice = 0;
+    short RoundWinner = 0;
 };
 
 struct strGameCount
@@ -39,7 +39,7 @@ short randomNumberFromTo(short From, short To) {
     return RandomNum;
 }
 
-short readNumberBetwenFromToTo(string Message, int From, int To) {
+short readNumberBetweenFromToTo(string Message, short From, short To) {
 
     short Number = 0;
 
@@ -51,17 +51,17 @@ short readNumberBetwenFromToTo(string Message, int From, int To) {
     return Number;
 }
 
-enWiner GameRules(short ComputerChoice, short HumanChoice) {
+enWinner GameRules(short ComputerChoice, short HumanChoice) {
 
     if (ComputerChoice == HumanChoice)
-        return enWiner::Draw;
+        return enWinner::Draw;
 
     else if (ComputerChoice == enPlayerChoice::Rock && HumanChoice == enPlayerChoice::Paper ||
              ComputerChoice == enPlayerChoice::Scissors && HumanChoice == enPlayerChoice::Rock ||
              ComputerChoice == enPlayerChoice::Paper && HumanChoice == enPlayerChoice::Scissors)
-            return enWiner::Player1;
+            return enWinner::Player1;
     else
-        return enWiner::Computer;
+        return enWinner::Computer;
 } 
 
 string getChoiceName(short enNumber) {
@@ -74,10 +74,18 @@ string getChoiceName(short enNumber) {
         return "Paper";
     case enPlayerChoice::Scissors:
         return "Scissors";
-    case enWiner::Player1:
+    }
+ 
+}
+
+string getWinnerName(short enNumber) {
+
+    switch (enNumber) {
+
+    case enWinner::Player1:
         system("color 2F");
         return "Player Won";
-    case enWiner::Computer:
+    case enWinner::Computer:
         cout << "\a";
         system("color 47");
         return "Computer Won";
@@ -90,32 +98,32 @@ string getChoiceName(short enNumber) {
 
 void RoundCountWinner(short RoundWinner, strGameCount &GameOverCount) {
 
-    if (RoundWinner == enWiner::Player1)
+    if (RoundWinner == enWinner::Player1)
         GameOverCount.Player1WonCount++;
-    else if (RoundWinner == enWiner::Computer)
+    else if (RoundWinner == enWinner::Computer)
         GameOverCount.ComputerWonCount++;
     else 
         GameOverCount.DrawCount++;
 }
 
-void printAndReadRounds(strGameCount &GameOverCount, strRoundInfo RoundCard){
+void printAndReadRounds(strGameCount &GameOverCount){
     
-
+    strRoundInfo RoundCard;
 
     for (int i = 1;i <= GameOverCount.GameRounds;i++) {
 
         cout << endl << endl;
-        RoundCard.player1choice = readNumberBetwenFromToTo("Your choice: [1]:Rock, [2]:Paper, [3]:Scissors ? ", 1, 3);
+        RoundCard.Player1choice = readNumberBetweenFromToTo("Your choice: [1]:Rock, [2]:Paper, [3]:Scissors ? ", 1, 3);
         cout << endl << endl;
         cout << "----------------------Round ["<< i <<"]--------------------" << endl << endl;
-        cout << "Player1  Choice:  " << getChoiceName(RoundCard.player1choice) << endl;
+        cout << "Player1  Choice:  " << getChoiceName(RoundCard.Player1choice) << endl;
 
-        RoundCard.computerChoice = randomNumberFromTo(enPlayerChoice::Rock, enPlayerChoice::Scissors);
-        cout << "Computer Choice:  " << getChoiceName(RoundCard.computerChoice) << endl;
+        RoundCard.ComputerChoice = randomNumberFromTo(enPlayerChoice::Rock, enPlayerChoice::Scissors);
+        cout << "Computer Choice:  " << getChoiceName(RoundCard.ComputerChoice) << endl;
 
-        RoundCard.roundWinner = GameRules(RoundCard.computerChoice, RoundCard.player1choice);
-        RoundCountWinner(RoundCard.roundWinner, GameOverCount);
-        cout << "Round Winner   :  " << getChoiceName(RoundCard.roundWinner) << endl << endl;
+        RoundCard.RoundWinner = GameRules(RoundCard.ComputerChoice, RoundCard.Player1choice);
+        RoundCountWinner(RoundCard.RoundWinner, GameOverCount);
+        cout << "Round Winner   :  " << getWinnerName(RoundCard.RoundWinner) << endl << endl;
         cout << "---------------------------------------------------" << endl << endl;
     }
 }
@@ -157,16 +165,15 @@ void GameOver(strGameCount GameOverCard) {
 
 void startGame() {
 
-    strGameCount GameOverCard;
-    strRoundInfo RoundCard;
     string Answer;
+
     do
     {
         system("cls");
         system("color 07");
-        GameOverCard.ComputerWonCount = 0, GameOverCard.Player1WonCount = 0, GameOverCard.DrawCount = 0;
-        GameOverCard.GameRounds = readNumberBetwenFromToTo("How Many Rounds 1 to 10 ?", 1, 10);
-        printAndReadRounds(GameOverCard, RoundCard);
+        strGameCount GameOverCard;
+        GameOverCard.GameRounds = readNumberBetweenFromToTo("How Many Rounds 1 to 10 ?", 1, 10);
+        printAndReadRounds(GameOverCard);
         GameOver(GameOverCard);
 
         do
